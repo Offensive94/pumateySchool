@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ title }}{% endblock %} - Pumatey School</title>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% if user %}
+    <!-- Навигация для авторизованных пользователей -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="/dashboard" class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text">Pumatey School</span>
+                </a>
+            </div>
+            
+            <div class="navbar-menu">
+                <a href="/dashboard" class="nav-link">Главная</a>
+                
+                {% if user.role.value in ['student'] %}
+                    <a href="/grades/diary" class="nav-link">Дневник</a>
+                    <a href="/homework" class="nav-link">Домашние задания</a>
+                    <a href="/schedule/view" class="nav-link">Расписание</a>
+                {% endif %}
+                
+                {% if user.role.value in ['teacher', 'director', 'deputy_director', 'head_teacher'] %}
+                    <a href="/grades" class="nav-link">Оценки</a>
+                    <a href="/homework" class="nav-link">Домашние задания</a>
+                    <a href="/schedule/view" class="nav-link">Расписание</a>
+                {% endif %}
+                
+                {% if user.role.value in ['director', 'deputy_director', 'head_teacher'] %}
+                    <a href="/users" class="nav-link">Пользователи</a>
+                    <a href="/subjects" class="nav-link">Предметы</a>
+                    <a href="/sanctions" class="nav-link">Санкции</a>
+                    <a href="/schedule" class="nav-link">Управление расписанием</a>
+                {% endif %}
+            </div>
+            
+            <div class="navbar-actions">
+                <!-- Уведомления -->
+                <div class="notifications-dropdown" x-data="{ open: false }">
+                    <button @click="open = !open" class="notification-btn">
+                        <span class="notification-icon">🔔</span>
+                        {% if unread_notifications > 0 %}
+                        <span class="notification-badge">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </button>
+                    
+                    <div x-show="open" @click.away="open = false" class="dropdown-menu" style="display: none;">
+                        <div class="dropdown-header">
+                            <h3>Уведомления</h3>
+                            <a href="/dashboard/notifications">Все</a>
+                        </div>
+                        <div class="dropdown-content" hx-get="/dashboard/notifications?limit=5" hx-trigger="load">
+                            Загрузка...
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Профиль пользователя -->
+                <div class="user-dropdown" x-data="{ open: false }">
+                    <button @click="open = !open" class="user-btn">
+                        <span class="user-avatar">{{ user.first_name[0] }}{{ user.last_name[0] }}</span>
+                        <span class="user-name">{{ user.first_name }} {{ user.last_name }}</span>
+                    </button>
+                    
+                    <div x-show="open" @click.away="open = false" class="dropdown-menu" style="display: none;">
+                        <a href="/auth/profile" class="dropdown-item">Мой профиль</a>
+                        <a href="/auth/logout" class="dropdown-item">Выход</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Pumatey School. Все права защищены.</p>
+        </div>
+    </footer>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
