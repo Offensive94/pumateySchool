@@ -1,6 +1,7 @@
 """
 API v1 Router - Combines all v1 endpoints.
 """
+from app.core.config import settings
 
 from fastapi import APIRouter
 
@@ -17,8 +18,10 @@ api_router.include_router(sanctions.router)
 api_router.include_router(notifications.router)
 api_router.include_router(audit.router)
 
-
-# Health check
+#health check
 @api_router.get("/health")
 async def health_check():
-    return {"status": "ok", "version": "1.0.0"}
+    return {
+        "status": "ok",
+        "version": settings.APP_VERSION,
+    }
